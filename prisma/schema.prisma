@@ -1,0 +1,30 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Player {
+  id        String   @id @default(cuid())
+  provider  String // "google" | "guest"
+  googleSub String?  @unique
+  email     String?
+  name      String
+  picture   String?
+  createdAt DateTime @default(now())
+  scores    Score[]
+}
+
+model Score {
+  id        String   @id @default(cuid())
+  score     Int
+  playerId  String
+  player    Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([score])
+  @@index([playerId])
+}
